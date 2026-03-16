@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Challan Admin Panel</title>
+
+<style>
+body{
+    font-family: Arial;
+    background:#f4f4f4;
+    padding:20px;
+}
+h2{
+    text-align:center;
+}
+.section{
+    background:white;
+    padding:15px;
+    margin-bottom:20px;
+    border:1px solid black;
+}
+input, textarea{
+    width:100%;
+    margin-bottom:8px;
+}
+button{
+    padding:5px 10px;
+    margin:3px;
+}
+.list-item{
+    border:1px solid #ccc;
+    padding:8px;
+    margin-bottom:5px;
+}
+</style>
+</head>
+<body>
+
+<h2>CHALLAN ADMIN CONTROL PANEL</h2>
+
+<!-- Address Management -->
+<div class="section">
+<h3>Manage Company Addresses</h3>
+
+<div id="addressList"></div>
+
+<h4>Add New Address</h4>
+<textarea id="addrText" placeholder="Address"></textarea>
+<input type="text" id="tel" placeholder="Telephone No.">
+<input type="text" id="ltin" placeholder="L.TIN No.">
+<input type="text" id="ctin" placeholder="C.TIN No.">
+<input type="text" id="gst" placeholder="GST TIN No.">
+
+<button onclick="addAddress()">Add Address</button>
+</div>
+
+<!-- Customer Management -->
+<div class="section">
+<h3>Manage Vendors</h3>
+
+<div id="customerList"></div>
+
+<h4>Add New Vendor</h4>
+<input type="text" id="vendorName" placeholder="Vendor Name">
+<textarea id="vendorAddr" placeholder="Vendor Address"></textarea>
+<input type="text" id="vendorGST" placeholder="Vendor GST No.">
+
+<button onclick="addVendor()">Add Vendor</button>
+</div>
+
+<!-- Unit Management -->
+<div class="section">
+<h3>Manage Units</h3>
+
+<div id="unitList"></div>
+
+<input type="text" id="newUnit" placeholder="Add Unit">
+<button onclick="addUnit()">Add Unit</button>
+</div>
+
+<h3>Manage Processes</h3>
+
+<input type="text" id="newProcess" placeholder="Enter process name">
+<button onclick="addNewProcess()">Add Process</button>
+
+<ul id="processList"></ul>
+
+<!-- Signatory Dropdown -->
+<div class="section">
+<h3>Manage Authorized Signatories</h3>
+
+<div id="signList"></div>
+
+<input type="text" id="newSignName" placeholder="Authority Name">
+<input type="file" id="newSignImage" accept="image/*">
+<button onclick="addSign()">Add Signatory</button>
+</div>
+
+<!-- Challan Format -->
+<div class="section">
+<h3>Challan Number Format</h3>
+
+<p>Use variables:</p>
+<p>{YYYY} = Year</p>
+<p>{SEQ} = Sequence Number</p>
+
+<input type="text" id="formatInput">
+<button onclick="saveFormat()">Save Format</button>
+</div>
+<hr>
+
+<script>
+window.onload = function(){
+
+// ---------- INITIAL DATA ----------
+let processes = [];
+
+try {
+    processes = JSON.parse(localStorage.getItem("processes")) || [];
+} catch(e){
+    processes = [];
+}
+let addresses = JSON.parse(localStorage.getItem("addresses")) || [
+{
+address:"21/1, GIDC, Makarpura, Baroda-390010",
+tel:"9426416905",
+ltin:"",
+ctin:"",
+gst:"24AJHPS7109J1ZY"
+}
+];
+
+let customers = JSON.parse(localStorage.getItem("customers")) || [];
+let units = JSON.parse(localStorage.getItem("units")) || ["NOS","PCS","SET"];
+let signOptions = JSON.parse(localStorage.getItem("signOptions")) || [];
+let challanFormat = localStorage.getItem("challanFormat") || "SMF-{YYYY}-{SEQ}";
+
+document.getElementById("formatInput").value = challanFormat;
+
+// ---------- ADDRESS FUNCTIONS ----------
+
+function renderAddresses(){
+    let container=document.getElementById("addressList");
+    container.innerHTML="";
+    addresses.forEach((a,i)=>{
+        container.innerHTML+=`
+        <div class="list-item">
+        ${a.address}<br>
+        Tel: ${a.tel} | GST: ${a.gst}
+        <br>
+        <button onclick="deleteAddress(${i})">Delete</button>
+        </div>`;
+    });
+    localStorage.setItem("addresses",JSON.stringify(addresses));
+}
+window.addAddress = function(){
+    addresses.push({
+        address:addrText.value,
+        tel:tel.value,
+        ltin:ltin.value,
+        ctin:ctin.value,
+        gst:gst.value
+    });
+    renderAddresses();
+}
+window.deleteAddress = function(i){
+    addresses.splice(i,1);
+    renderAddresses();
+}
+renderAddresses();
+
+// ---------- VENDOR FUNCTIONS ----------
+
+function renderVendors(){
+    let c = document.getElementById("customerList");
+    c.innerHTML="";
+    customers.forEach((vendor,i)=>{
+        c.innerHTML+=`
+        <div class="list-item">
+        ${vendor.name}<br>
+        GST: ${vendor.gst}
+        <br>
+        <button onclick="deleteVendor(${i})">Delete</button>
+        </div>`;
+    });
+    localStorage.setItem("customers",JSON.stringify(customers));
+}
+
+window.addVendor = function(){
+    customers.push({
+        name:vendorName.value,
+        address:vendorAddr.value,
+        gst:vendorGST.value
+    });
+    renderVendors();
+}
+
+window.deleteVendor = function(i){
+    customers.splice(i,1);
+    renderVendors();
+}
+
+renderVendors();
+
+// ---------- UNIT FUNCTIONS ----------
+
+function renderUnits(){
+    let u=document.getElementById("unitList");
+    u.innerHTML="";
+    units.forEach((unit,i)=>{
+        u.innerHTML+=`
+        <div class="list-item">
+        ${unit}
+        <button onclick="deleteUnit(${i})">Delete</button>
+        </div>`;
+    });
+    localStorage.setItem("units",JSON.stringify(units));
+}
+window.addUnit = function(){
+    units.push(newUnit.value);
+    renderUnits();
+}
+window.deleteUnit = function(i){
+    units.splice(i,1);
+    renderUnits();
+}
+renderUnits();
+
+// ---------- SIGN FUNCTIONS ---------
+
+function renderSigns(){
+    let s=document.getElementById("signList");
+    s.innerHTML="";
+
+    signOptions.forEach((opt,i)=>{
+        s.innerHTML+=`
+        <div class="list-item">
+        ${opt.name}<br>
+        <img src="${opt.image}" width="120"><br>
+        <button onclick="deleteSign(${i})">Delete</button>
+        </div>`;
+    });
+
+    localStorage.setItem("signOptions",JSON.stringify(signOptions));
+}
+
+window.addSign = function(){
+
+    let file = document.getElementById("newSignImage").files[0];
+
+    if(!file){
+        alert("Please select a signature image.");
+        return;
+    }
+
+    let reader = new FileReader();
+
+    reader.onload = function(e){
+
+        signOptions.push({
+            name: document.getElementById("newSignName").value,
+            image: e.target.result
+        });
+
+        renderSigns();
+    };
+
+    reader.readAsDataURL(file);
+}
+
+window.deleteSign = function(i){
+    signOptions.splice(i,1);
+    renderSigns();
+}
+
+renderSigns();
+
+// ---------- FORMAT SAVE ----------
+
+window.saveFormat = function(){
+    localStorage.setItem("challanFormat",formatInput.value);
+    alert("Format Saved");
+}
+window.loadProcesses = function(){
+    let list = document.getElementById("processList");
+    list.innerHTML = "";
+
+    processes.forEach((p,i)=>{
+        let li = document.createElement("li");
+        li.innerHTML = `
+            ${p} 
+            <button onclick="deleteProcess(${i})">Delete</button>
+        `;
+        list.appendChild(li);
+    });
+}
+
+window.addNewProcess = function(){
+    let value = document.getElementById("newProcess").value.trim();
+    if(value){
+        processes.push(value);
+        localStorage.setItem("processes", JSON.stringify(processes));
+        document.getElementById("newProcess").value = "";
+        loadProcesses();
+    }
+}
+
+window.deleteProcess = function(index){
+    processes.splice(index,1);
+    localStorage.setItem("processes", JSON.stringify(processes));
+    loadProcesses();
+}
+loadProcesses();
+
+ };
+</script>
+
+</body>
+</html>

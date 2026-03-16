@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Challan</title>
+
+<style>
+@page { size:A4; margin:10mm; }
+
+body{
+    font-family: Arial;
+    background:#eaeaea;
+}
+.a4{
+    width:210mm;
+    min-height:297mm;
+    margin:auto;
+    background:white;
+    padding:15mm;
+    border:1px solid black;
+}
+.row{display:flex; justify-content:space-between;}
+.left{width:60%;}
+.right{width:38%;}
+.frame{border:1px solid black; padding:6px;}
+.center{text-align:center;}
+input, select, textarea{
+    width:100%;
+    border:none;
+    border-bottom:1px solid black;
+    font-size:13px;
+}
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:10px;
+}
+th, td{
+    border:1px solid black;
+    padding:4px;
+    text-align:center;
+    font-size:13px;
+}
+button{margin-top:8px; padding:5px 10px;}
+@media print{
+    button{display:none !important;}
+    select{
+        appearance:none;
+        border:none;
+        background:none;
+        pointer-events:none;
+    }
+    select::-ms-expand{
+        display:none;
+    }
+     .no-print{
+        display:none !important;
+    }
+
+    .print-only{
+        display:inline !important;
+    }
+
+    body{
+        background:white;
+    }
+
+}
+.logo-container{
+    text-align:center;
+    margin-bottom:10px;
+}
+
+.company-logo{
+    max-width:150px;
+    height:auto;
+}
+
+textarea{
+    resize: vertical;
+    overflow: auto;
+}
+    textarea{
+        resize: none !important;
+        overflow: visible !important;
+        height: auto !important;
+    }
+}
+
+td, th {
+    word-wrap: break-word;
+}
+
+@media print {
+    textarea{
+        overflow: visible !important;
+        height: auto !important;
+    }
+}
+
+@media print {
+
+    #itemTable td:nth-child(3),
+    #itemTable th:nth-child(3){
+        text-align: center !important;
+    }
+
+}
+@media print {
+
+    /* Center entire UNIT column */
+    #itemTable td:nth-child(3){
+        text-align: center !important;
+    }
+
+    /* Center the dropdown itself */
+    #itemTable td:nth-child(3) select{
+        display: inline-block !important;
+        text-align: center !important;
+        text-align-last: center !important;
+        width: auto !important;
+    }
+
+}
+@media print {
+
+    /* Center QTY column */
+    #itemTable td:nth-child(4){
+        text-align: center !important;
+    }
+
+    /* Center the input inside QTY column */
+    #itemTable td:nth-child(4) input{
+        display: inline-block !important;
+        text-align: center !important;
+        width: auto !important;
+    }
+
+}
+@media print{
+    .legal-note{
+        font-size:9px;
+        page-break-inside: avoid;
+    }
+}
+.legal-note{
+    font-size:10px;
+    text-align:center;
+    margin-top:8px;
+    padding:0 20px;
+    line-height:1.3;
+}
+</style>
+</head>
+
+<body>
+
+<div class="a4">
+
+<div class="logo-container">
+    <img src="logo.png" class="company-logo">
+</div>
+
+<h3 class="center">CHALLAN</h3>
+
+<div class="row">
+<div class="left frame">
+
+<b>SCHLIFF MASCHINEN FABRIK</b>
+
+<select id="addressSelect"></select>
+
+<div id="addressDetails"></div>
+
+</div>
+
+<div class="right frame">
+
+Challan No:
+<select id="repeatSelect">
+<option value="new">New Challan</option>
+<option value="repeat">Repeat Previous Challan No.</option>
+</select>
+<input type="text" id="challanNo" readonly>
+
+Date:
+<input type="date">
+
+Invoice No:
+<input type="text">
+
+Dispatch Detail:
+<textarea id="dispatchDetail" rows="3"></textarea>
+
+</div>
+</div>
+
+<br>
+
+<div class="frame">
+<b>TO</b>
+<select id="customerSelect"></select>
+<div id="customerDetails"></div>
+</div>
+
+<br>
+
+<table id="itemTable">
+   <colgroup>
+        <col style="width:10%">
+        <col style="width:45%">
+        <col style="width:15%">
+        <col style="width:10%">  <!-- QTY column reduced -->
+        <col style="width:10%">
+    </colgroup>
+<thead>
+<tr>
+<th>Item Code</th>
+<th>Description</th>
+<th>Unit</th>
+<th>QTY</th>
+<th class="no-print">Delete</th>
+</tr>
+</thead>
+<tbody></tbody>
+</table>
+
+<button onclick="addRow()">Add Row</button>
+
+<br><br>
+
+<div class="frame">
+Note:
+<textarea id="noteBox" rows="1"
+style="width:100%; box-sizing:border-box; resize:none; overflow:hidden;"
+oninput="this.style.height='auto'; this.style.height=this.scrollHeight + 'px';">
+</textarea>
+</div>
+
+<div class="frame">
+    Processes:
+    <div id="processContainer"></div>
+    <button type="button" onclick="addProcess()">Add Process</button>
+</div>
+
+<br>
+
+<div class="row">
+
+<!-- Party GST Column -->
+<div class="frame" style="width:32%;">
+Party's TIN No.
+<input type="text">
+
+Customer GST No.
+<input type="text" id="custGSTDisplay" readonly>
+</div>
+
+<!-- Vendor Signature Column -->
+<div class="frame" style="width:32%; text-align:center;">
+<b>FOR <span id="vendorNameDisplay"></span></b>
+
+<br><br><br><br><br>
+<!-- Empty space for vendor signature -->
+
+</div>
+
+<!-- Schliff Signature Column -->
+<div class="frame" style="width:32%; text-align:center;">
+<b>FOR SCHLIFF MASCHINEN FABRIK</b>
+
+<select id="signSelect"></select>
+
+<div id="signatureContainer" style="margin-top:10px;">
+    <img id="signatureImage" style="max-width:150px; display:none;">
+</div>
+
+<br>
+AUTHORISED SIGNATORY
+</div>
+
+</div>
+<br>
+
+<div class="center">
+SUBJECT TO BARODA JURISDICTION
+</div>
+
+<div class="legal-note">
+The drawings attached to the challan are confidential and intended for the recipient specified in the challan only. It is strictly forbidden to share any part of these drawings with any third party without a written consent of the sender. If you received this challan by mistake, please reply to Schliff Maschinen Fabrik, so that we can ensure such a mistake does not occur in the future.
+</div>
+
+<br>
+<button onclick="preparePrint()">Print</button>
+
+
+</div>
+
+<script>
+
+// ---------- LOAD DATA ----------
+
+let addresses = JSON.parse(localStorage.getItem("addresses")) || [];
+let customers = JSON.parse(localStorage.getItem("customers")) || [];
+let units = JSON.parse(localStorage.getItem("units")) || ["NOS","PCS","SET"];
+let signOptions = JSON.parse(localStorage.getItem("signOptions")) || [];
+let challanFormat = localStorage.getItem("challanFormat") || "SMF-{YYYY}-{SEQ}";
+
+
+// ---------- ADDRESS LOAD ----------
+
+function loadAddresses(){
+    let select=document.getElementById("addressSelect");
+    select.innerHTML="";
+    addresses.forEach((a,i)=>{
+        let opt=document.createElement("option");
+        opt.value=i;
+        opt.text=a.address;
+        select.add(opt);
+    });
+}
+function displayAddress(){
+    let a = addresses[addressSelect.value];
+
+    addressDetails.innerHTML = `
+        Tel: ${a.tel}<br>
+        L.TIN No.: ${a.ltin || ""}<br>
+        C.TIN No.: ${a.ctin || ""}<br>
+        GST TIN No.: ${a.gst}
+    `;
+}
+loadAddresses();
+addressSelect.onchange=displayAddress;
+if(addresses.length>0) displayAddress();
+
+// ---------- CUSTOMER LOAD ----------
+
+function loadCustomers(){
+    let select=document.getElementById("customerSelect");
+    select.innerHTML="";
+    customers.forEach((c,i)=>{
+        let opt=document.createElement("option");
+        opt.value=i;
+        opt.text=c.name.toUpperCase();
+        select.add(opt);
+    });
+}
+function displayCustomer(){
+    let c = customers[customerSelect.value];
+
+    customerDetails.innerHTML = `
+        ${c.address}
+    `;
+
+    custGSTDisplay.value = c.gst;
+
+    document.getElementById("vendorNameDisplay").innerText = c.name.toUpperCase();
+}
+loadCustomers();
+customerSelect.onchange=displayCustomer;
+if(customers.length>0) displayCustomer();
+
+// ---------- SIGN LOAD ----------
+
+// ---------- SIGNATORY LOAD ----------
+
+
+function loadSigns(){
+    let s = document.getElementById("signSelect");
+    s.innerHTML = "";
+
+    signOptions.forEach((opt,i)=>{
+        let option = document.createElement("option");
+        option.value = i;
+        option.text = opt.name;
+        s.add(option);
+    });
+}
+
+function displaySignature(){
+
+    let index = document.getElementById("signSelect").value;
+    let selected = signOptions[index];
+
+    if(selected && selected.image){
+        document.getElementById("signatureImage").src = selected.image;
+        document.getElementById("signatureImage").style.display = "block";
+    } else {
+        document.getElementById("signatureImage").style.display = "none";
+    }
+}
+
+document.getElementById("signSelect").addEventListener("change", displaySignature);
+
+loadSigns();
+displaySignature();
+
+// ---------- CHALLAN NO GENERATION ----------
+
+
+// ---------- ITEM TABLE ----------
+
+function addRow(){
+    let table=document.getElementById("itemTable").getElementsByTagName('tbody')[0];
+    let rowCount=table.rows.length+1;
+    let row=table.insertRow();
+    row.innerHTML=`
+    <td>${rowCount}</td>
+    <td>
+    <textarea rows="1" 
+    style="width:100%; box-sizing:border-box; resize:none; overflow:hidden;"
+    oninput="this.style.height='auto'; this.style.height=this.scrollHeight + 'px';">
+    </textarea>
+</td>
+    <td>
+        <select>
+        ${units.map(u=>`<option>${u}</option>`).join("")}
+        </select>
+    </td>
+    <td>
+    <input type="number" min="1" style="width:100%; box-sizing:border-box;">
+</td>
+<td class="no-print"><button onclick="deleteRow(this)">X</button></td>
+    `;
+}
+function deleteRow(btn){
+    btn.parentElement.parentElement.remove();
+    reNumber();
+}
+function reNumber(){
+    let rows=document.querySelectorAll("#itemTable tbody tr");
+    rows.forEach((r,i)=>{
+        r.cells[0].innerText=i+1;
+    });
+}
+addRow();
+
+// ---------------------------
+// CORRECT BUSINESS CHALLAN FLOW
+// ---------------------------
+
+let seq = parseInt(localStorage.getItem("sequence")) || 1;
+let format = localStorage.getItem("challanFormat") || "SMF-{YYYY}-{SEQ}";
+
+let tempChallan = "";
+let previousChallan = localStorage.getItem("lastChallan") || "";
+
+// Generate next challan number WITHOUT increasing sequence
+function generateTempChallan(){
+
+    let year = new Date().getFullYear();
+
+    tempChallan = format
+        .replace("{YYYY}", year)
+        .replace("{SEQ}", String(seq).padStart(3,'0'));
+
+    challanNo.value = tempChallan;
+}
+
+// Repeat previous challan
+function repeatPreviousChallan(){
+    if(previousChallan){
+        challanNo.value = previousChallan;
+    } else {
+        alert("No previous challan found.");
+    }
+}
+
+// Confirm challan creation (call this when printing)
+function confirmChallan(){
+
+    // Save last challan
+    localStorage.setItem("lastChallan", challanNo.value);
+
+    // Increase sequence ONLY if it's a new challan
+    if(challanNo.value === tempChallan){
+        seq++;
+        localStorage.setItem("sequence", seq);
+    }
+}
+
+// On page load → generate temporary new challan
+generateTempChallan();
+
+// Dropdown logic
+repeatSelect.addEventListener("change", function(){
+
+    if(this.value === "new"){
+        generateTempChallan();
+    }
+
+    if(this.value === "repeat"){
+        repeatPreviousChallan();
+    }
+
+});
+
+function preparePrint(){
+
+    // Convert description textareas to printable divs
+    document.querySelectorAll("#itemTable tbody tr").forEach(row=>{
+
+        let textarea = row.cells[1].querySelector("textarea");
+
+        if(textarea){
+
+            // Convert to caps
+            let text = textarea.value.toUpperCase();
+
+            // Create div
+            let printDiv = document.createElement("div");
+            printDiv.innerText = text;
+            printDiv.style.whiteSpace = "pre-wrap";
+            printDiv.style.wordBreak = "break-word";
+
+            // Replace textarea with div
+            textarea.style.display = "none";
+            row.cells[1].appendChild(printDiv);
+        }
+    });
+
+     // Convert NOTE textarea to printable div
+let noteTextarea = document.getElementById("noteBox");
+
+if(noteTextarea){
+
+    let noteText = noteTextarea.value;
+
+    let noteDiv = document.createElement("div");
+    noteDiv.id = "notePrintDiv";
+    noteDiv.innerText = noteText;
+    noteDiv.style.whiteSpace = "pre-wrap";
+    noteDiv.style.wordBreak = "break-word";
+
+    noteTextarea.style.display = "none";
+    noteTextarea.parentNode.appendChild(noteDiv);
+}
+
+    window.print();
+}
+// Detect when print dialog closes
+window.onafterprint = function(){
+
+    // Restore textareas after print
+    document.querySelectorAll("#itemTable tbody tr").forEach(row=>{
+
+        let textarea = row.cells[1].querySelector("textarea");
+        let div = row.cells[1].querySelector("div");
+
+        if(textarea && div){
+            div.remove();
+            textarea.style.display = "block";
+        }
+    });
+
+   // Restore Note textarea
+let noteTextarea = document.getElementById("noteBox");
+let noteDiv = document.getElementById("notePrintDiv");
+
+if(noteTextarea && noteDiv){
+    noteDiv.remove();
+    noteTextarea.style.display = "block";
+}
+
+    let confirmSave = confirm("Did you successfully Save/Print this challan?");
+
+    if(confirmSave){
+
+        localStorage.setItem("lastChallan", challanNo.value);
+
+        if(challanNo.value === tempChallan){
+            seq++;
+            localStorage.setItem("sequence", seq);
+        }
+
+        alert("Challan Confirmed and Saved.");
+        location.reload();
+    }
+};
+function saveChallan(){
+
+    // Save last challan number
+    localStorage.setItem("lastChallan", challanNo.value);
+
+    // Update previous challan correctly
+    localStorage.setItem("previousChallan", challanNo.value);
+
+    // Increase sequence ONLY if this is new challan
+    if(challanNo.value === tempChallan){
+        seq++;
+        localStorage.setItem("sequence", seq);
+    }
+
+    alert("Challan Saved Successfully");
+}
+
+function autoResize(textarea){
+    textarea.style.height = "auto";
+    textarea.style.height = textarea.scrollHeight + "px";
+}
+
+let processes = JSON.parse(localStorage.getItem("processes")) || [];
+function addProcess(){
+
+    let container = document.getElementById("processContainer");
+
+    let row = document.createElement("div");
+    row.style.marginBottom = "5px";
+
+    let select = document.createElement("select");
+    select.style.width = "70%";
+
+   let defaultOption = document.createElement("option");
+defaultOption.value = "";
+defaultOption.text = "-- Select Process --";
+defaultOption.disabled = true;
+defaultOption.selected = true;
+select.add(defaultOption);
+
+processes.forEach((p,i)=>{
+    let option = document.createElement("option");
+    option.value = p;
+    option.text = p;
+    select.add(option);
+});
+
+    let deleteBtn = document.createElement("button");
+    deleteBtn.innerText = "X";
+    deleteBtn.onclick = function(){
+        row.remove();
+    };
+
+    row.appendChild(select);
+    row.appendChild(deleteBtn);
+
+    container.appendChild(row);
+}
+if(processes.length > 0){
+    addProcess();
+}
+</script>
+
+</body>
+</html>
